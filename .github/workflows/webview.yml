@@ -1,0 +1,112 @@
+# Re-sign every new LineageOS WebView (arm64) with the yunluo WebView key
+# and publish it as a release, so users can update the system WebView
+# without waiting for a new build.
+
+name: webview
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Sign again even if webview.json already has this commit"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: webview
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a new upstream commit
+        id: check
+        env:
+          HAVE_KEY: ${{ secrets.WEBVIEW_KEY_PK8_B64 != '' && secrets.WEBVIEW_CERT_PEM != '' }}
+        run: |
+          if [[ $HAVE_KEY != "true" ]]; then
+            echo "::error::secrets WEBVIEW_KEY_PK8_B64 and WEBVIEW_CERT_PEM are not set"
+            exit 1
+          fi
+          commit=$(curl -fsSL -A webview-sign \
+            https://api.github.com/repos/LineageOS/android_external_chromium-webview_prebuilt_arm64/commits/main |
+            jq -r .sha)
+          last=$(jq -r '.upstream_commit // empty' webview.json 2>/dev/null || true)
+          echo "upstream $commit, published ${last:-nothing}"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          if [[ $commit == "$last" && "${{ inputs.force }}" != "true" ]]; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign
+        if: steps.check.outputs.new == 'true'
+        env:
+          WEBVIEW_KEY_PK8_B64: ${{ secrets.WEBVIEW_KEY_PK8_B64 }}
+          WEBVIEW_CERT_PEM_TEXT: ${{ secrets.WEBVIEW_CERT_PEM }}
+          WEBVIEW_COMMIT: ${{ steps.check.outputs.commit }}
+        run: |
+          umask 077
+          keydir=$(mktemp -d "$RUNNER_TEMP/key.XXXXXX")
+          printf '%s' "$WEBVIEW_KEY_PK8_B64" | base64 -d > "$keydir/webview.pk8"
+          printf '%s\n' "$WEBVIEW_CERT_PEM_TEXT" > "$keydir/webview.x509.pem"
+          export WEBVIEW_KEY_PK8=$keydir/webview.pk8 WEBVIEW_CERT_PEM=$keydir/webview.x509.pem
+          export BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          bash scripts/webview-sign.sh out
+          rm -rf "$keydir"
+          cat out/webview.env >> "$GITHUB_ENV"
+
+      - name: Publish release
+        if: steps.check.outputs.new == 'true'
+        run: |
+          tag=webview-$VERSION
+          url=https://github.com/${{ github.repository }}/releases/download/$tag/$APK
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag exists, replacing its files"
+            gh release upload "$tag" "out/$APK" out/SHA256SUMS --clobber
+          else
+            cat > notes.md <<EOF
+          Android System WebView $VERSION (versionCode $VERSION_CODE) for the
+          unofficial LineageOS 24.0 build for the Redmi Pad (yunluo).
+
+          This is the LineageOS WebView, unchanged, signed again with the key
+          of the system WebView in yunluo builds. It installs as an update over
+          the system WebView. It needs a build that contains the yunluo
+          WebView key; on older builds the install fails with a signature
+          error.
+
+          Source: LineageOS/android_external_chromium-webview_prebuilt_arm64
+          commit $COMMIT.
+
+          SHA-256: \`$SHA256\`
+          EOF
+            gh release create "$tag" "out/$APK" out/SHA256SUMS \
+              --title "WebView $VERSION" --notes-file notes.md --latest=false
+          fi
+          jq -n --arg version "$VERSION" --argjson code "$VERSION_CODE" \
+                --arg url "$url" --arg sha256 "$SHA256" --argjson size "$SIZE" \
+                --arg commit "$COMMIT" \
+            '{package:"com.android.webview",version:$version,version_code:$code,
+              url:$url,sha256:$sha256,size:$size,upstream_commit:$commit}' > webview.json
+
+      - name: Record the published version
+        if: steps.check.outputs.new == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add webview.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(webview): publish $VERSION"
+          git push
