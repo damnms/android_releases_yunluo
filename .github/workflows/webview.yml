@@ -63,7 +63,10 @@ jobs:
           printf '%s' "$WEBVIEW_KEY_PK8_B64" | base64 -d > "$keydir/webview.pk8"
           printf '%s\n' "$WEBVIEW_CERT_PEM_TEXT" > "$keydir/webview.x509.pem"
           export WEBVIEW_KEY_PK8=$keydir/webview.pk8 WEBVIEW_CERT_PEM=$keydir/webview.x509.pem
-          export BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # Pinned: tested with 36.1.0; newer build-tools may need a newer
+          # Java than the runner's default.
+          export BUILD_TOOLS=$ANDROID_HOME/build-tools/36.1.0
+          "$BUILD_TOOLS/apksigner" version
           bash scripts/webview-sign.sh out
           rm -rf "$keydir"
           cat out/webview.env >> "$GITHUB_ENV"

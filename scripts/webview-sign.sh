@@ -64,8 +64,12 @@ curl -fsSL -A "$UA" --retry 3 -o "$work/upstream.apk" "$href"
 echo "$oid  $work/upstream.apk" | sha256sum -c --quiet -
 
 signer() {
-    "$BUILD_TOOLS/apksigner" verify --print-certs "$1" 2>/dev/null |
-        sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+    local out
+    if ! out=$("$BUILD_TOOLS/apksigner" verify --print-certs "$1" 2>&1); then
+        printf 'apksigner verify failed for %s:\n%s\n' "$1" "$out" >&2
+        return 1
+    fi
+    sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<<"$out"
 }
 
 up=$(signer "$work/upstream.apk")
