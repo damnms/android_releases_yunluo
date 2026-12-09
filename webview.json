@@ -1,0 +1,9 @@
+{
+  "package": "com.android.webview",
+  "version": "158.0.8127.92",
+  "version_code": 812709201,
+  "url": "https://github.com/damnms/android_releases_yunluo/releases/download/webview-158.0.8127.92/webview-158.0.8127.92-yunluo-arm64.apk",
+  "sha256": "810a50e356308579d8169b79efa418815a6a005bbe93ee4fd006d47e5242d721",
+  "size": 263064412,
+  "upstream_commit": "44937cded7fe4ee11380ea5220a785062f9fb75a"
+}
