@@ -21,6 +21,11 @@ concurrency:
   group: webview
   cancel-in-progress: false
 
+# Explicit bash: -eo pipefail, so a failed curl or gh in a pipe stops the step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   sign:
     runs-on: ubuntu-24.04
@@ -39,9 +44,13 @@ jobs:
             echo "::error::secrets WEBVIEW_KEY_PK8_B64 and WEBVIEW_CERT_PEM are not set"
             exit 1
           fi
-          commit=$(curl -fsSL -A webview-sign \
-            https://api.github.com/repos/LineageOS/android_external_chromium-webview_prebuilt_arm64/commits/main |
-            jq -r .sha)
+          # Authenticated: anonymous API calls from shared runner IPs hit the
+          # rate limit and return nothing.
+          commit=$(gh api repos/LineageOS/android_external_chromium-webview_prebuilt_arm64/commits/main --jq .sha)
+          if [[ ! $commit =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::no upstream commit: '$commit'"
+            exit 1
+          fi
           last=$(jq -r '.upstream_commit // empty' webview.json 2>/dev/null || true)
           echo "upstream $commit, published ${last:-nothing}"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"

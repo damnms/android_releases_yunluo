@@ -37,9 +37,14 @@ mkdir -p "$OUT"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-api() { curl -fsSL -A "$UA" -H "Accept: application/vnd.github+json" "$@"; }
+# With GH_TOKEN (set in the workflow) the GitHub API calls are authenticated;
+# anonymous calls from shared runner IPs run into the rate limit.
+auth=()
+[[ -n ${GH_TOKEN:-} ]] && auth=(-H "Authorization: Bearer $GH_TOKEN")
+api() { curl -fsSL -A "$UA" "${auth[@]}" -H "Accept: application/vnd.github+json" "$@"; }
 
 commit=${WEBVIEW_COMMIT:-$(api "https://api.github.com/repos/$REPO/commits/main" | jq -r .sha)}
+[[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "no upstream commit: '$commit'" >&2; exit 1; }
 echo "prebuilt commit: $commit"
 
 # Git LFS pointer of webview.apk
