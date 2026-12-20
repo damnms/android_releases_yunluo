@@ -1,17 +1,17 @@
 [
   {
-    "datetime": 1797761966,
+    "datetime": 1797784337,
     "type": "unofficial",
     "version": "24.0",
     "files": [
       {
-        "filename": "lineage-24.0-20261220-UNOFFICIAL-yunluo.zip",
-        "sha256": "7a48f59f82f5a6eaf2bec170cc7ca7114c5c940b0b105cfc12d563984d78ba33",
-        "size": 1074677239,
-        "url": "https://github.com/damnms/android_releases_yunluo/releases/download/yunluo-24.0-20261220/lineage-24.0-20261220-UNOFFICIAL-yunluo.zip",
+        "filename": "lineage-24.0-20261220-3-UNOFFICIAL-yunluo.zip",
+        "sha256": "e4caaeaea2e6c059c734c5dfce05ed43a92bf12f1ed6aed3b412b5acce8e2339",
+        "size": 1074775531,
+        "url": "https://github.com/damnms/android_releases_yunluo/releases/download/yunluo-24.0-20261220-3/lineage-24.0-20261220-3-UNOFFICIAL-yunluo.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "ota_property_files": "payload_metadata.bin:4556:106328,payload.bin:4556:1074669250,payload_properties.txt:1074673864:156,apex_info.pb:2108:1403,care_map.pb:3558:951,metadata:69:681,metadata.pb:818:1242"
+        "ota_property_files": "payload_metadata.bin:4582:106328,payload.bin:4582:1074767516,payload_properties.txt:1074772156:156,apex_info.pb:2124:1403,care_map.pb:3574:961,metadata:69:683,metadata.pb:820:1256"
       }
     ]
   }
