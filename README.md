@@ -13,6 +13,10 @@ System → Updates). Builds from 20261117 on read it through
 Older builds have to be updated once by sideload or with "Install local
 update".
 
+`yunluo-mainline.json` is the list for the test builds with the mainline
+kernel ([sources](https://github.com/damnms/linux-mainline-yunluo)). The
+two systems never see the updates of each other.
+
 ## WebView updates
 
 The workflow `webview` signs every new LineageOS WebView (arm64) again

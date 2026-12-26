@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1798301799,
+    "type": "unofficial",
+    "version": "24.0",
+    "files": [
+      {
+        "filename": "lineage-24.0-20261226-MAINLINE-TEST5-yunluo-ota.zip",
+        "sha256": "5e346d905fb1722adc6d8e92a0e7d87ae81917674a49f75c782c90349ee07b44",
+        "size": 788911425,
+        "url": "https://github.com/damnms/android_releases_yunluo/releases/download/yunluo-24.0-20261226-mainline-test5/lineage-24.0-20261226-MAINLINE-TEST5-yunluo-ota.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 37,
+        "ota_property_files": "payload_metadata.bin:630:56602,payload.bin:630:788907491,payload_properties.txt:788908179:154,metadata:69:278,metadata.pb:415:168"
+      }
+    ]
+  }
+]
