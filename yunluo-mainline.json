@@ -1,17 +1,17 @@
 [
   {
-    "datetime": 1798716227,
+    "datetime": 1798817928,
     "type": "unofficial",
     "version": "24.0",
     "files": [
       {
-        "filename": "lineage-24.0-20261231-MAINLINE-TEST14-yunluo-ota.zip",
-        "sha256": "fc1ed0feefbf3d1c316b2f5b084030fcccb1de97e35964e00fdcfcc4c20af8cf",
-        "size": 808667479,
-        "url": "https://github.com/damnms/android_releases_yunluo/releases/download/yunluo-24.0-20261231-mainline-test14/lineage-24.0-20261231-MAINLINE-TEST14-yunluo-ota.zip",
+        "filename": "lineage-24.0-20270101-MAINLINE-TEST15-yunluo-ota.zip",
+        "sha256": "b20c989e269667efe3658ff7a19962c3edc068ab4f33eb07d140c7ee5f1dfdfa",
+        "size": 808669591,
+        "url": "https://github.com/damnms/android_releases_yunluo/releases/download/yunluo-24.0-20270101-mainline-test15/lineage-24.0-20270101-MAINLINE-TEST15-yunluo-ota.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "ota_property_files": "payload_metadata.bin:640:94781,payload.bin:640:808663535,payload_properties.txt:808664233:154,metadata:69:283,metadata.pb:420:173"
+        "ota_property_files": "payload_metadata.bin:640:94781,payload.bin:640:808665647,payload_properties.txt:808666345:154,metadata:69:283,metadata.pb:420:173"
       }
     ]
   }
